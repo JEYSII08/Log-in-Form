@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintLab Pro - Authentication System</title>
+    <style>
+        {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #9ca3af;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        .toggle-password:hover {
+            color: #667eea;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .remember-me label {
+            color: #374151;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .forgot-password {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .forgot-password:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .divider span {
+            padding: 0 16px;
+        }
+
+        .social-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .social-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .social-button:hover {
+            background: #f9fafb;
+            border-color: #667eea;
+        }
+
+        .toggle-link {
+            text-align: center;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .toggle-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toggle-link a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .message.success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .dashboard-header h2 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .logout-button {
+            padding: 10px 20px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-button:hover {
+            background: #b91c1c;
+        }
+
+        .user-info {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .user-info h3 {
+            color: #374151;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .user-info p {
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .user-info strong {
+            color: #374151;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 480px) {
+            .container, .dashboard {
+                padding: 30px 24px;
+            }
+
+            .logo h1 {
+                font-size: 24px;
+            }
+
+            .social-login {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div class="container" id="loginContainer">
+        <div class="logo">
+            <h1>PrintLab Pro</h1>
+            <p id="formTitle">Sign in to your account</p>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <form id="authForm">
+            <div class="form-group" id="nameGroup" style="display: none;">
+                <label for="name">Full Name</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    placeholder="John Doe"
+                    autocomplete="name"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="you@example.com" 
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="••••••••" 
+                        required
+                        autocomplete="current-password"
+                    >
+                    <button type="button" class="toggle-password" id="togglePassword">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="password-wrapper">
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword" 
+                        placeholder="••••••••"
+                        autocomplete="new-password"
+                    >
+                    <button type="button" class="toggle-password" id="toggleConfirmPassword">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-options" id="loginOptions">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <a class="forgot-password" id="forgotPasswordLink">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="submit-button" id="submitButton">Sign In</button>
+        </form>
+
+        <div class="divider">
+            <span>Or continue with</span>
+        </div>
+
+        <div class="social-login">
+            <button type="button" class="social-button" id="googleLogin">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M19.9999 10.2303C19.9999 9.54958 19.9435 8.86648 19.8257 8.19824H10.204V12.0486H15.6899C15.4529 13.3005 14.7059 14.3922 13.6177 15.0877V17.5865H16.9271C18.8101 15.8449 19.9999 13.2723 19.9999 10.2303Z" fill="#4285F4"/>
+                    <path d="M10.204 20.0001C12.9593 20.0001 15.2722 19.1043 16.9318 17.5866L13.6224 15.0878C12.7048 15.6979 11.5427 16.0433 10.2088 16.0433C7.54133 16.0433 5.29486 14.2835 4.4868 11.9097H1.08301V14.4822C2.78114 17.8536 6.3044 20.0001 10.204 20.0001Z" fill="#34A853"/>
+                    <path d="M4.48217 11.9097C4.03537 10.6578 4.03537 9.29806 4.48217 8.04614V5.47363H1.08309C-0.361031 8.33776 -0.361031 11.6181 1.08309 14.4822L4.48217 11.9097Z" fill="#FBBC04"/>
+                    <path d="M10.204 3.95671C11.6104 3.93449 13.0025 4.47206 14.0485 5.45902L17.0115 2.60129C15.1789 0.904203 12.7344 -0.0291869 10.204 0.000162721C6.3044 0.000162721 2.78114 2.14668 1.08301 5.47364L4.48209 8.04615C5.28544 5.66765 7.53661 3.95671 10.204 3.95671Z" fill="#EA4335"/>
+                </svg>
+                Google
+            </button>
+            <button type="button" class="social-button" id="githubLogin">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.477 0 10c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0110 4.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C17.137 18.165 20 14.418 20 10c0-5.523-4.477-10-10-10z" clip-rule="evenodd"/>
+                </svg>
+                GitHub
+            </button>
+        </div>
+
+        <div class="toggle-link">
+            <span id="toggleText">Don't have an account?</span> <a id="toggleFormLink">Sign up</a>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard hidden" id="dashboard">
+        <div class="dashboard-header">
+            <h2>Welcome to PrintLab Pro</h2>
+            <button class="logout-button" id="logoutButton">Logout</button>
+        </div>
+
+        <div class="user-info">
+            <h3>Account Information</h3>
+            <p><strong>Name:</strong> <span id="userName"></span></p>
+            <p><strong>Email:</strong> <span id="userEmail"></span></p>
+            <p><strong>Account Type:</strong> <span id="accountType">Professional</span></p>
+            <p><strong>Member Since:</strong> <span id="memberSince"></span></p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Print Jobs</h4>
+                <p>127</p>
+            </div>
+            <div class="stat-card">
+                <h4>Active Projects</h4>
+                <p>8</p>
+            </div>
+            <div class="stat-card">
+                <h4>Storage Used</h4>
+                <p>4.2GB</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication System
+        class AuthSystem {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('printlab_users')) || {};
+                this.currentUser = JSON.parse(localStorage.getItem('printlab_current_user')) || null;
+                this.isLoginMode = true;
+                this.init();
+            }
+
+            init() {
+                this.checkSession();
+                this.attachEventListeners();
+            }
+
+            checkSession() {
+                if (this.currentUser) {
+                    this.showDashboard();
+                }
+            }
+
+            attachEventListeners() {
+                // Form submission
+                document.getElementById('authForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    if (this.isLoginMode) {
+                        this.login();
+                    } else {
+                        this.register();
+                    }
+                });
+
+                // Toggle between login and signup
+                document.getElementById('toggleFormLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.toggleForm();
+                });
+
+                // Password visibility toggles
+                document.getElementById('togglePassword').addEventListener('click', () => {
+                    this.togglePasswordVisibility('password', 'togglePassword');
+                });
+
+                document.getElementById('toggleConfirmPassword').addEventListener('click', () => {
+                    this.togglePasswordVisibility('confirmPassword', 'toggleConfirmPassword');
+                });
+
+                // Social logins
+                document.getElementById('googleLogin').addEventListener('click', () => {
+                    this.socialLogin('Google');
+                });
+
+                document.getElementById('githubLogin').addEventListener('click', () => {
+                    this.socialLogin('GitHub');
+                });
+
+                // Forgot password
+                document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.forgotPassword();
+                });
+
+                // Logout
+                document.getElementById('logoutButton').addEventListener('click', () => {
+                    this.logout();
+                });
+
+                // Hide message on input
+                ['email', 'password', 'name', 'confirmPassword'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.addEventListener('input', () => {
+                            this.hideMessage();
+                        });
+                    }
+                });
+            }
+
+            toggleForm() {
+                this.isLoginMode = !this.isLoginMode;
+                const nameGroup = document.getElementById('nameGroup');
+                const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
+                const loginOptions = document.getElementById('loginOptions');
+                const submitButton = document.getElementById('submitButton');
+                const formTitle = document.getElementById('formTitle');
+                const toggleText = document.getElementById('toggleText');
+                const toggleFormLink = document.getElementById('toggleFormLink');
+
+                if (this.isLoginMode) {
+                    nameGroup.style.display = 'none';
+                    confirmPasswordGroup.style.display = 'none';
+                    loginOptions.style.display = 'flex';
+                    submitButton.textContent = 'Sign In';
+                    formTitle.textContent = 'Sign in to your account';
+                    toggleText.textContent = "Don't have an account?";
+                    toggleFormLink.textContent = 'Sign up';
+                    document.getElementById('name').required = false;
+                    document.getElementById('confirmPassword').required = false;
+                } else {
+                    nameGroup.style.display = 'block';
+                    confirmPasswordGroup.style.display = 'block';
+                    loginOptions.style.display = 'none';
+                    submitButton.textContent = 'Create Account';
+                    formTitle.textContent = 'Create your account';
+                    toggleText.textContent = 'Already have an account?';
+                    toggleFormLink.textContent = 'Sign in';
+                    document.getElementById('name').required = true;
+                    document.getElementById('confirmPassword').required = true;
+                }
+
+                this.hideMessage();
+                this.clearForm();
+            }
+
+            togglePasswordVisibility(inputId, buttonId) {
+                const input = document.getElementById(inputId);
+                const button = document.getElementById(buttonId);
+                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                input.setAttribute('type', type);
+                button.textContent = type === 'password' ? '👁️' : '🙈';
+            }
+
+            showMessage(message, type = 'error') {
+                const messageEl = document.getElementById('message');
+                messageEl.textContent = message;
+                messageEl.className = `message ${type} show`;
+            }
+
+            hideMessage() {
+                const messageEl = document.getElementById('message');
+                messageEl.classList.remove('show');
+            }
+
+            clearForm() {
+                document.getElementById('authForm').reset();
+            }
+
+            validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            register() {
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                // Validation
+                if (!name || name === '') {
+                    this.showMessage('Pakiusap ilagay ang inyong buong pangalan');
+                    return;
+                }
+
+                if (!email || email === '') {
+                    this.showMessage('Pakiusap ilagay ang inyong email address');
+                    return;
+                }
+
+                if (!this.validateEmail(email)) {
+                    this.showMessage('Pakiusap ilagay ang valid na email address');
+                    return;
+                }
+
+                if (!password || password === '') {
+                    this.showMessage('Pakiusap ilagay ang password');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    this.showMessage('Ang password ay dapat hindi bababa sa 6 characters');
+                    return;
+                }
+
+                if (!confirmPassword || confirmPassword === '') {
+                    this.showMessage('Pakiusap i-confirm ang inyong password');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    this.showMessage('Hindi magkatugma ang mga password');
+                    return;
+                }
+
+                if (this.users[email]) {
+                    this.showMessage('May account na sa email na ito');
+                    return;
+                }
+
+                // Create user
+                this.users[email] = {
+                    name: name,
+                    email: email,
+                    password: password, // In production, this would be hashed
+                    createdAt: new Date().toISOString()
+                };
+
+                localStorage.setItem('printlab_users', JSON.stringify(this.users));
+                
+                this.showMessage('Matagumpay na nagawa ang account! Mag-sign in na.', 'success');
+                
+                setTimeout(() => {
+                    this.toggleForm();
+                    document.getElementById('email').value = email;
+                    this.hideMessage();
+                }, 2000);
+            }
+
+            login() {
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const remember = document.getElementById('remember').checked;
+
+                if (!email || email === '') {
+                    this.showMessage('Pakiusap ilagay ang email address');
+                    return;
+                }
+
+                if (!this.validateEmail(email)) {
+                    this.showMessage('Pakiusap ilagay ang valid na email address');
+                    return;
+                }
+
+                if (!password || password === '') {
+                    this.showMessage('Pakiusap ilagay ang password');
+                    return;
+                }
+
+                const user = this.users[email];
+
+                if (!user || user.password !== password) {
+                    this.showMessage('Mali ang email o password. Pakiusap subukan ulit.');
+                    document.getElementById('password').value = '';
+                    return;
+                }
+
+                // Login successful
+                this.currentUser = {
+                    name: user.name,
+                    email: user.email,
+                    createdAt: user.createdAt
+                };
+
+                localStorage.setItem('printlab_current_user', JSON.stringify(this.currentUser));
+                
+                this.showMessage('Matagumpay ang pag-login! Welcome back.', 'success');
+                
+                setTimeout(() => {
+                    this.showDashboard();
+                    this.hideMessage();
+                }, 1000);
+            }
+
+            logout() {
+                this.currentUser = null;
+                localStorage.removeItem('printlab_current_user');
+                
+                document.getElementById('dashboard').classList.add('hidden');
+                document.getElementById('loginContainer').classList.remove('hidden');
+                
+                this.isLoginMode = true;
+                this.clearForm();
+                this.showMessage('Matagumpay ang pag-logout.', 'success');
+                
+                setTimeout(() => {
+                    this.hideMessage();
+                }, 3000);
+            }
+
+            showDashboard() {
+                document.getElementById('loginContainer').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+
+                // Populate dashboard
+                document.getElementById('userName').textContent = this.currentUser.name;
+                document.getElementById('userEmail').textContent = this.currentUser.email;
+                
+                const memberSince = new Date(this.currentUser.createdAt);
+                document.getElementById('memberSince').textContent = memberSince.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+
+            socialLogin(provider) {
+                this.showMessage(`${provider} login would integrate with ${provider} OAuth in production`, 'success');
+                
+                // Simulate social login
+                setTimeout(() => {
+                    const demoEmail = `demo@${provider.toLowerCase()}.com`;
+                    
+                    if (!this.users[demoEmail]) {
+                        this.users[demoEmail] = {
+                            name: `${provider} User`,
+                            email: demoEmail,
+                            password: 'social_auth',
+                            createdAt: new Date().toISOString()
+                        };
+                        localStorage.setItem('printlab_users', JSON.stringify(this.users));
+                    }
+
+                    this.currentUser = {
+                        name: this.users[demoEmail].name,
+                        email: this.users[demoEmail].email,
+                        createdAt: this.users[demoEmail].createdAt
+                    };
+
+                    localStorage.setItem('printlab_current_user', JSON.stringify(this.currentUser));
+                    this.showDashboard();
+                }, 1500);
+            }
+
+            forgotPassword() {
+                const email = prompt('Please enter your email address to reset your password:');
+                
+                if (email && this.validateEmail(email)) {
+                    if (this.users[email]) {
+                        this.showMessage('Password reset link has been sent to your email!', 'success');
+                    } else {
+                        this.showMessage('No account found with this email address');
+                    }
+                }
+            }
+        }
+
+        // Initialize the authentication system
+        const authSystem = new AuthSystem();
+
+        // Demo credentials info
+        console.log('=== PrintLab Pro Authentication System ===');
+        console.log('Demo Mode: Create a new account or use social login');
+        console.log('All data is stored in localStorage');
+        console.log('=========================================');
+    </script>
+</body>
+</html>
